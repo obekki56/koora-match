@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>آخر الأخبار الرياضية | كورة ماتش</title>
+  <meta name="description" content="آخر أخبار كرة القدم للفرق الأوروبية الكبيرة واللاعبين الدوليين، مع روابط للمصادر الأصلية.">
+  <style>
+    :root { --bg:#0b1016; --card:#18222f; --text:#eef2f7; --muted:#8d9bb0; --accent:#22c55e; --border:#243041; --gold:#facc15; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI", Tahoma, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+    .topbar { border-bottom: 1px solid var(--border); padding: .9rem 1.25rem; }
+    .topbar a { color: var(--accent); text-decoration: none; font-weight: 700; }
+    main { max-width: 900px; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+    h1 { font-size: 1.9rem; margin-bottom: .4rem; }
+    .lead { color: var(--muted); margin-bottom: 2rem; }
+    .filters { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .chip { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: .4rem .95rem; border-radius: 999px; cursor: pointer; font-size: .88rem; }
+    .chip.active { background: var(--accent); color: #04130a; border-color: var(--accent); font-weight: 700; }
+    .news { display: grid; gap: 1rem; }
+    .item { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem 1.4rem; }
+    .tags { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; font-size: .8rem; color: var(--muted); margin-bottom: .6rem; }
+    .badge { padding: .15rem .6rem; border-radius: 999px; font-weight: 700; font-size: .75rem; }
+    .badge.confirmed { background: rgba(34,197,94,.15); color: var(--accent); }
+    .badge.rumour { background: rgba(250,204,21,.15); color: var(--gold); }
+    .item h2 { font-size: 1.1rem; margin-bottom: .4rem; }
+    .item p { color: var(--muted); font-size: .95rem; }
+    .item a.src { display: inline-block; margin-top: .7rem; color: var(--accent); text-decoration: none; font-size: .9rem; }
+    .empty { text-align: center; color: var(--muted); padding: 3rem 1rem; border: 1px dashed var(--border); border-radius: 14px; }
+    .disclaimer { margin-top: 2.5rem; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+  </style>
+</head>
+<body>
+<div class="topbar"><a href="/">← كورة ماتش</a></div>
+<main>
+  <h1>آخر الأخبار</h1>
+  <p class="lead">أخبار مختارة للفرق الأوروبية الكبيرة واللاعبين الدوليين، وكل خبر يحمل حالته (مؤكد أو شائعة) ورابطا لمصدره الأصلي.</p>
+
+  <div class="filters" id="filters"></div>
+  <div class="news" id="newsList"></div>
+
+  <p class="disclaimer">الأخبار المصنفة "شائعة" لم تُؤكد رسميا بعد. نعرضها للمتابعة فقط، ونذكر المصدر دائما.</p>
+</main>
+
+<script>
+  const LABELS = { all: "الكل", confirmed: "مؤكد", rumour: "شائعة" };
+  let items = [];
+  let current = "all";
+
+  function render() {
+    document.getElementById("filters").innerHTML = Object.keys(LABELS)
+      .map(k => `<button class="chip ${k === current ? "active" : ""}" data-f="${k}">${LABELS[k]}</button>`).join("");
+    document.querySelectorAll("#filters button").forEach(b => b.addEventListener("click", () => {
+      current = b.dataset.f; render();
+    }));
+
+    const list = current === "all" ? items : items.filter(i => i.status === current);
+    const box = document.getElementById("newsList");
+    if (list.length === 0) {
+      box.innerHTML = `<div class="empty">سنعرض أحدث الأخبار هنا قريبا.</div>`;
+      return;
+    }
+    box.innerHTML = list.map(i => `
+      <article class="item">
+        <div class="tags">
+          <span class="badge ${i.status}">${LABELS[i.status] || i.status}</span>
+          <span>${i.date}</span>
+          <span>· ${i.source}</span>
+        </div>
+        <h2>${i.title}</h2>
+        <p>${i.summary}</p>
+        <a class="src" href="${i.link}" target="_blank" rel="noopener nofollow">اقرأ الخبر في المصدر ←</a>
+      </article>`).join("");
+  }
+
+  fetch("/news.json")
+    .then(r => r.json())
+    .then(data => { items = data; render(); })
+    .catch(() => { items = []; render(); });
+</script>
+</body>
+</html>
