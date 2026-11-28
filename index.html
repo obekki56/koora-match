@@ -3,150 +3,166 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>كورة ماتش | نتائج المباريات مباشرة</title>
-  <meta name="description" content="نتائج مباشرة وجدول المباريات للدوريات الكبرى، مع تنبيهات بريدية لأهم المباريات.">
+  <title>كورة ماتش | Kora Match</title>
+  <meta name="description" content="نتائج مباشرة وجداول الترتيب والمباريات. Live scores, fixtures and league tables.">
   <style>
     :root {
-      --bg: #0b1016;
-      --surface: #131b25;
-      --card: #18222f;
-      --text: #eef2f7;
-      --muted: #8d9bb0;
-      --accent: #22c55e;
-      --accent-2: #16a34a;
-      --live: #ef4444;
-      --border: #243041;
+      --bg: #0b1016; --surface: #131b25; --card: #18222f; --text: #eef2f7; --muted: #8d9bb0;
+      --accent: #22c55e; --accent-2: #16a34a; --live: #ef4444; --gold: #facc15; --border: #243041;
+      --on-accent: #04130a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f4f6f9; --surface: #ffffff; --card: #ffffff; --text: #111827; --muted: #5b6676;
+      --border: #e2e8f0; --on-accent: #04130a;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
       font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      min-height: 100vh;
+      background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh;
     }
     a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; }
 
     /* الشريط العلوي */
     .topbar {
-      position: sticky; top: 0; z-index: 10;
-      background: rgba(11, 16, 22, .85);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
+      background: color-mix(in srgb, var(--bg) 85%, transparent);
+      backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
     }
     .topbar-inner {
-      max-width: 1100px; margin: 0 auto; padding: .9rem 1.25rem;
+      max-width: 1180px; margin: 0 auto; padding: .8rem 1.25rem;
       display: flex; align-items: center; justify-content: space-between; gap: 1rem;
     }
-    .brand { font-weight: 800; font-size: 1.25rem; }
+    .brand { font-weight: 800; font-size: 1.2rem; white-space: nowrap; }
     .brand span { color: var(--accent); }
-    .topbar nav { display: flex; gap: 1.25rem; font-size: .92rem; color: var(--muted); }
+    .topbar nav { display: flex; gap: 1.1rem; font-size: .9rem; color: var(--muted); }
     .topbar nav a:hover { color: var(--text); }
+    .top-actions { display: flex; align-items: center; gap: .5rem; }
+    .icon-btn, .lang-btn {
+      background: transparent; color: var(--text); border: 1px solid var(--border);
+      padding: .4rem .75rem; border-radius: 999px; cursor: pointer; font-size: .85rem; font-weight: 600;
+    }
+    .icon-btn:hover, .lang-btn:hover { border-color: var(--accent); color: var(--accent); }
     .btn {
-      display: inline-block; border: 0; cursor: pointer;
-      background: var(--accent); color: #04130a; font-weight: 700;
-      padding: .7rem 1.35rem; border-radius: 10px; font-size: .95rem;
-      transition: background .2s, transform .1s;
+      display: inline-block; border: 0; cursor: pointer; background: var(--accent); color: var(--on-accent);
+      font-weight: 700; padding: .65rem 1.3rem; border-radius: 10px; font-size: .95rem; transition: background .2s;
     }
     .btn:hover { background: var(--accent-2); }
-    .btn:active { transform: scale(.98); }
+    .btn:disabled { opacity: .6; cursor: default; }
+    .btn-ghost {
+      background: transparent; color: var(--text); border: 1px solid var(--border);
+      padding: .65rem 1.3rem; border-radius: 10px; font-weight: 600; cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
 
-    /* الواجهة الرئيسية */
+    /* الواجهة */
     .hero {
-      position: relative; overflow: hidden;
-      padding: 5rem 1.25rem 4rem; text-align: center;
-      background:
-        radial-gradient(900px 400px at 50% -10%, rgba(34,197,94,.22), transparent 60%),
-        linear-gradient(180deg, var(--surface), var(--bg));
+      padding: 3.5rem 1.25rem 2.5rem; text-align: center;
+      background: radial-gradient(900px 380px at 50% -10%, rgba(34,197,94,.2), transparent 60%),
+                  linear-gradient(180deg, var(--surface), var(--bg));
       border-bottom: 1px solid var(--border);
     }
     .eyebrow {
-      display: inline-block; font-size: .85rem; color: var(--accent);
+      display: inline-block; font-size: .83rem; color: var(--accent);
       background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.3);
-      padding: .3rem .9rem; border-radius: 999px; margin-bottom: 1.25rem;
+      padding: .25rem .85rem; border-radius: 999px; margin-bottom: 1rem;
     }
-    .hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.25; font-weight: 800; }
+    .hero h1 { font-size: clamp(1.8rem, 4.5vw, 2.9rem); line-height: 1.25; font-weight: 800; }
     .hero h1 span { color: var(--accent); }
-    .hero p.lead { color: var(--muted); font-size: 1.1rem; max-width: 620px; margin: 1.2rem auto 2rem; }
-    .hero .cta-row { display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; }
-    .btn-ghost {
-      background: transparent; color: var(--text); border: 1px solid var(--border);
-      padding: .7rem 1.35rem; border-radius: 10px; font-weight: 600;
-    }
-    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
-    .stats {
-      display: flex; justify-content: center; gap: 2.5rem; flex-wrap: wrap;
-      margin-top: 3rem; color: var(--muted); font-size: .9rem;
-    }
-    .stats strong { display: block; color: var(--text); font-size: 1.5rem; }
+    .hero p.lead { color: var(--muted); font-size: 1.05rem; max-width: 640px; margin: 1rem auto 1.6rem; }
+    .cta-row { display: flex; gap: .7rem; justify-content: center; flex-wrap: wrap; }
+    .stats { display: flex; justify-content: center; gap: 2.2rem; flex-wrap: wrap; margin-top: 2.2rem; color: var(--muted); font-size: .88rem; }
+    .stats strong { display: block; color: var(--text); font-size: 1.4rem; }
 
-    section { max-width: 1100px; margin: 0 auto; padding: 4rem 1.25rem; }
-    .section-title { text-align: center; margin-bottom: 2.25rem; }
-    .section-title h2 { font-size: 1.9rem; font-weight: 800; }
-    .section-title p { color: var(--muted); margin-top: .5rem; }
+    section.block { max-width: 1180px; margin: 0 auto; padding: 3.2rem 1.25rem; }
+    .section-title { text-align: center; margin-bottom: 1.8rem; }
+    .section-title h2 { font-size: 1.8rem; font-weight: 800; }
+    .section-title p { color: var(--muted); margin-top: .4rem; }
 
-    /* المميزات */
-    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.25rem; }
-    .feature {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 1.5rem;
-    }
-    .feature .icon {
-      width: 46px; height: 46px; border-radius: 12px;
-      display: grid; place-items: center; font-size: 1.35rem;
-      background: rgba(34,197,94,.12); margin-bottom: 1rem;
-    }
-    .feature h3 { font-size: 1.05rem; margin-bottom: .4rem; }
-    .feature p { color: var(--muted); font-size: .92rem; }
-
-    /* فلترة المباريات */
-    .filters { display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.5rem; }
-    .filters button {
+    /* أدوات المباريات */
+    .toolbar { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .date-nav { display: flex; align-items: center; gap: .5rem; }
+    .date-nav .day { min-width: 200px; text-align: center; font-weight: 700; }
+    .round-btn {
       background: var(--card); color: var(--text); border: 1px solid var(--border);
-      padding: .45rem 1rem; border-radius: 999px; cursor: pointer; font-size: .88rem;
+      width: 38px; height: 38px; border-radius: 10px; cursor: pointer; font-size: 1.1rem;
     }
-    .filters button.active { background: var(--accent); color: #04130a; border-color: var(--accent); font-weight: 700; }
+    .round-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .search {
+      flex: 1 1 220px; max-width: 320px; padding: .6rem .9rem; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text); outline: none;
+    }
+    .search:focus { border-color: var(--accent); }
+    .toggle { display: inline-flex; align-items: center; gap: .4rem; font-size: .9rem; color: var(--muted); cursor: pointer; }
+    .share-btn { font-size: .85rem; }
 
-    .matches { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
-    .match {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 1.1rem;
+    .filters { display: flex; gap: .45rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .chip {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: .4rem .9rem; border-radius: 999px; cursor: pointer; font-size: .85rem;
     }
-    .meta { display: flex; justify-content: space-between; color: var(--muted); font-size: .8rem; margin-bottom: .75rem; }
+    .chip.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 700; }
+
+    .meta-line { color: var(--muted); font-size: .82rem; margin-bottom: .9rem; }
+    .group-title { display: flex; align-items: center; gap: .5rem; font-weight: 700; margin: 1.4rem 0 .6rem; color: var(--muted); font-size: .92rem; }
+    .group-title img { width: 20px; height: 20px; object-fit: contain; }
+    .matches { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: .85rem; }
+    .match { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1rem; }
+    .match-head { display: flex; justify-content: space-between; color: var(--muted); font-size: .8rem; margin-bottom: .6rem; }
     .live-tag { color: var(--live); font-weight: 700; }
     .teams { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .5rem; text-align: center; }
-    .team { font-weight: 600; font-size: .95rem; }
-    .crest { display: block; width: 36px; height: 36px; object-fit: contain; margin: 0 auto .35rem; }
-    .score { font-size: 1.35rem; font-weight: 800; direction: ltr; }
-    .time { color: var(--muted); font-size: .9rem; }
-    .state { text-align: center; color: var(--muted); padding: 2.5rem 1rem; grid-column: 1 / -1; }
-    .notice {
-      grid-column: 1 / -1; text-align: center; color: var(--muted);
-      background: var(--card); border: 1px dashed var(--border);
-      border-radius: 12px; padding: 1rem; font-size: .9rem;
+    .team { font-weight: 600; font-size: .92rem; display: flex; flex-direction: column; align-items: center; gap: .25rem; }
+    .crest { width: 34px; height: 34px; object-fit: contain; }
+    .star {
+      background: none; border: 0; cursor: pointer; color: var(--muted); font-size: .95rem; line-height: 1;
     }
+    .star.on { color: var(--gold); }
+    .score { font-size: 1.3rem; font-weight: 800; direction: ltr; }
+    .time { color: var(--muted); font-size: .9rem; direction: ltr; }
+    .state, .notice {
+      grid-column: 1 / -1; text-align: center; color: var(--muted);
+      padding: 2rem 1rem; border-radius: 12px;
+    }
+    .notice { background: var(--card); border: 1px dashed var(--border); }
+
+    /* الترتيب */
+    .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; min-width: 560px; }
+    th, td { padding: .65rem .7rem; text-align: center; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: .82rem; background: var(--surface); }
+    td.team-cell { text-align: start; display: table-cell; }
+    td.team-cell .crest { width: 24px; height: 24px; vertical-align: middle; margin-inline-end: .5rem; }
+    td.pts { font-weight: 800; color: var(--accent); }
+    tr:last-child td { border-bottom: 0; }
+
+    /* المميزات */
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+    .feature { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.4rem; }
+    .feature .icon {
+      width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+      font-size: 1.3rem; background: rgba(34,197,94,.12); margin-bottom: .9rem;
+    }
+    .feature h3 { font-size: 1.02rem; margin-bottom: .35rem; }
+    .feature p { color: var(--muted); font-size: .9rem; }
 
     /* الاشتراك */
     .subscribe {
-      background: linear-gradient(135deg, #14532d, #0f1f16);
-      border: 1px solid rgba(34,197,94,.35);
-      border-radius: 20px; padding: 3rem 1.5rem; text-align: center;
+      background: linear-gradient(135deg, #14532d, #0f1f16); border: 1px solid rgba(34,197,94,.35);
+      border-radius: 20px; padding: 2.8rem 1.5rem; text-align: center; color: #eef2f7;
     }
-    .subscribe h2 { font-size: 1.8rem; font-weight: 800; }
-    .subscribe p { color: #bbf7d0; margin: .6rem auto 1.75rem; max-width: 520px; }
+    .subscribe h2 { font-size: 1.7rem; font-weight: 800; }
+    .subscribe p.desc { color: #bbf7d0; margin: .55rem auto 1.5rem; max-width: 520px; }
     .form { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; max-width: 520px; margin: 0 auto; }
     .form input {
-      flex: 1 1 280px; padding: .8rem 1rem; border-radius: 10px;
-      border: 1px solid rgba(255,255,255,.15); background: rgba(0,0,0,.25);
-      color: #fff; font-size: .95rem; outline: none; direction: ltr; text-align: left;
+      flex: 1 1 280px; padding: .8rem 1rem; border-radius: 10px; border: 1px solid rgba(255,255,255,.15);
+      background: rgba(0,0,0,.25); color: #fff; font-size: .95rem; outline: none; direction: ltr; text-align: left;
     }
     .form input:focus { border-color: var(--accent); }
-    .form .btn { flex: 0 0 auto; }
-    .form-msg { margin-top: 1rem; font-size: .92rem; min-height: 1.4em; }
+    .form-msg { margin-top: .9rem; font-size: .9rem; min-height: 1.4em; }
     .form-msg.ok { color: #86efac; }
     .form-msg.err { color: #fca5a5; }
-    .privacy { font-size: .8rem; color: #86efac; opacity: .8; margin-top: .9rem; }
+    .privacy { font-size: .8rem; color: #86efac; opacity: .8; margin-top: .8rem; }
 
     footer {
       border-top: 1px solid var(--border); color: var(--muted);
@@ -154,10 +170,9 @@
     }
     footer strong { color: var(--text); }
 
-    @media (max-width: 640px) {
+    @media (max-width: 720px) {
       .topbar nav { display: none; }
-      .hero { padding: 3.5rem 1rem 3rem; }
-      .stats { gap: 1.5rem; }
+      .date-nav .day { min-width: 150px; font-size: .9rem; }
     }
   </style>
 </head>
@@ -165,93 +180,278 @@
 
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="brand">كورة<span> ماتش</span></div>
+    <div class="brand"><span data-i18n="brand"></span></div>
     <nav>
-      <a href="#matches">المباريات</a>
-      <a href="#features">المميزات</a>
-      <a href="#subscribe">الاشتراك</a>
+      <a href="#scores" data-i18n="nav_scores"></a>
+      <a href="#standings" data-i18n="nav_standings"></a>
+      <a href="#features" data-i18n="nav_features"></a>
+      <a href="#subscribe" data-i18n="nav_subscribe"></a>
     </nav>
-    <a class="btn" href="#subscribe">اشترك مجانا</a>
+    <div class="top-actions">
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="theme">🌙</button>
+      <button class="lang-btn" id="langBtn" type="button"></button>
+      <a class="btn" href="#subscribe" data-i18n="cta_top"></a>
+    </div>
   </div>
 </header>
 
 <div class="hero">
-  <div class="eyebrow">⚽ نتائج مباشرة من أكبر الدوريات</div>
-  <h1>كل نتائج كرة القدم <span>في مكان واحد</span></h1>
-  <p class="lead">تابع النتائج المباشرة وجداول المباريات وترتيب الدوريات، واحصل على تنبيه على بريدك الإلكتروني قبل كل مباراة مهمة.</p>
+  <div class="eyebrow" data-i18n="eyebrow"></div>
+  <h1 data-i18n-html="hero_h1"></h1>
+  <p class="lead" data-i18n="hero_lead"></p>
   <div class="cta-row">
-    <a class="btn" href="#subscribe">احصل على التنبيهات</a>
-    <a class="btn-ghost" href="#matches">عرض المباريات</a>
+    <a class="btn" href="#scores" data-i18n="hero_cta1"></a>
+    <a class="btn-ghost" href="#subscribe" data-i18n="hero_cta2"></a>
   </div>
   <div class="stats">
-    <div><strong>+10</strong>دوريات</div>
-    <div><strong>مباشر</strong>نتائج لحظية</div>
-    <div><strong>مجاني</strong>بالكامل</div>
+    <div><strong id="statLive">0</strong><span data-i18n="stat_live"></span></div>
+    <div><strong id="statMatches">0</strong><span data-i18n="stat_matches"></span></div>
+    <div><strong data-i18n="stat3_num"></strong><span data-i18n="stat3_label"></span></div>
   </div>
 </div>
 
-<section id="features">
+<section class="block" id="scores">
   <div class="section-title">
-    <h2>لماذا كورة ماتش؟</h2>
-    <p>كل ما تحتاجه لمتابعة كرة القدم بوضوح وسرعة</p>
+    <h2 data-i18n="scores_title"></h2>
+    <p data-i18n="scores_sub"></p>
+  </div>
+
+  <div class="toolbar">
+    <div class="date-nav">
+      <button class="round-btn" id="prevDay" type="button" aria-label="prev">‹</button>
+      <div class="day" id="dayLabel"></div>
+      <button class="round-btn" id="nextDay" type="button" aria-label="next">›</button>
+      <button class="chip" id="todayBtn" type="button" data-i18n="today"></button>
+    </div>
+    <input class="search" id="search" type="search" data-i18n-ph="search_ph">
+    <label class="toggle"><input type="checkbox" id="favOnly"> <span data-i18n="fav_only"></span></label>
+    <button class="chip share-btn" id="shareBtn" type="button" data-i18n="share"></button>
+  </div>
+
+  <div class="filters" id="filters"></div>
+  <div class="meta-line" id="metaLine"></div>
+  <div id="matchList"></div>
+</section>
+
+<section class="block" id="standings">
+  <div class="section-title">
+    <h2 data-i18n="standings_title"></h2>
+    <p data-i18n="standings_sub"></p>
+  </div>
+  <div class="filters" id="leagueTabs"></div>
+  <div class="table-wrap"><table id="standingsTable"></table></div>
+</section>
+
+<section class="block" id="features">
+  <div class="section-title">
+    <h2 data-i18n="features_title"></h2>
+    <p data-i18n="features_sub"></p>
   </div>
   <div class="features">
-    <div class="feature">
-      <div class="icon">⚡</div>
-      <h3>نتائج سريعة</h3>
-      <p>تحديث مستمر للنتائج والأهداف، مع عرض خفيف يعمل بسلاسة على الهاتف.</p>
-    </div>
-    <div class="feature">
-      <div class="icon">🏆</div>
-      <h3>جميع الدوريات</h3>
-      <p>الدوريات الكبرى في أوروبا وأمريكا الجنوبية، مع إمكانية التصفية حسب الدوري.</p>
-    </div>
-    <div class="feature">
-      <div class="icon">🔔</div>
-      <h3>تنبيهات بريدية</h3>
-      <p>اشترك بالبريد الإلكتروني واحصل على أهم المباريات والنتائج مباشرة.</p>
-    </div>
+    <div class="feature"><div class="icon">⚡</div><h3 data-i18n="f1_title"></h3><p data-i18n="f1_text"></p></div>
+    <div class="feature"><div class="icon">📊</div><h3 data-i18n="f2_title"></h3><p data-i18n="f2_text"></p></div>
+    <div class="feature"><div class="icon">⭐</div><h3 data-i18n="f3_title"></h3><p data-i18n="f3_text"></p></div>
+    <div class="feature"><div class="icon">📅</div><h3 data-i18n="f4_title"></h3><p data-i18n="f4_text"></p></div>
+    <div class="feature"><div class="icon">🔔</div><h3 data-i18n="f5_title"></h3><p data-i18n="f5_text"></p></div>
+    <div class="feature"><div class="icon">🌍</div><h3 data-i18n="f6_title"></h3><p data-i18n="f6_text"></p></div>
   </div>
 </section>
 
-<section id="matches">
-  <div class="section-title">
-    <h2>مباريات اليوم</h2>
-    <p>النتائج والمواعيد محدّثة</p>
-  </div>
-  <div class="filters" id="filters"></div>
-  <div class="matches" id="matchList"></div>
-</section>
-
-<section id="subscribe">
+<section class="block" id="subscribe">
   <div class="subscribe">
-    <h2>لا تفوّت أي مباراة</h2>
-    <p>أدخل بريدك الإلكتروني للحصول على التنبيهات والنتائج المهمة. يمكنك إلغاء الاشتراك في أي وقت.</p>
+    <h2 data-i18n="sub_title"></h2>
+    <p class="desc" data-i18n="sub_desc"></p>
     <form class="form" id="subscribeForm">
-      <input type="email" id="email" placeholder="you@example.com" required>
-      <button class="btn" type="submit" id="submitBtn">اشترك الآن</button>
+      <input type="email" id="email" required data-i18n-ph="sub_placeholder">
+      <button class="btn" type="submit" id="submitBtn" data-i18n="sub_button"></button>
     </form>
     <div class="form-msg" id="formMsg"></div>
-    <div class="privacy">لن نشارك بريدك مع أي طرف ثالث.</div>
+    <div class="privacy" data-i18n="sub_privacy"></div>
   </div>
 </section>
 
 <footer>
-  <p><strong>كورة ماتش</strong> · نتائج كرة القدم</p>
-  <p style="margin-top:.5rem">لمشاهدة المباريات، تابع القنوات والمنصات الرسمية المرخّصة في بلدك.</p>
+  <p><strong data-i18n="brand"></strong> · <span data-i18n="footer_tag"></span></p>
+  <p style="margin-top:.5rem" data-i18n="footer_legal"></p>
 </footer>
 
 <script>
-  let allMatches = [];
-  let currentLeague = "الكل";
-  let apiError = "";
+  const T = {
+    ar: {
+      brand: "كورة ماتش",
+      nav_scores: "النتائج", nav_standings: "الترتيب", nav_features: "المميزات", nav_subscribe: "الاشتراك",
+      cta_top: "اشترك مجانا", lang_btn: "English",
+      eyebrow: "⚽ نتائج مباشرة من أكبر الدوريات",
+      hero_h1: "كل نتائج كرة القدم <span>في مكان واحد</span>",
+      hero_lead: "تابع النتائج المباشرة وجداول الترتيب، وتنقّل بين الأيام، واحفظ فرقك المفضلة، واحصل على التنبيهات بالبريد.",
+      hero_cta1: "عرض النتائج", hero_cta2: "احصل على التنبيهات",
+      stat_live: "مباشر الآن", stat_matches: "مباريات اليوم", stat3_num: "مجاني", stat3_label: "بالكامل",
+      scores_title: "النتائج والمباريات", scores_sub: "تنقّل بين الأيام واختر دوريك أو فريقك",
+      today: "اليوم", search_ph: "ابحث عن فريق أو دوري...", fav_only: "فرقي المفضلة فقط", share: "مشاركة",
+      all: "الكل", live: "مباشر", upcoming: "قادمة", finished: "انتهت", other: "مؤجلة/ملغاة",
+      empty: "لا توجد مباريات في هذا اليوم", fav_empty: "لا توجد مباريات لفرقك المفضلة في هذا اليوم. اضغط ☆ بجوار أي فريق لإضافته.",
+      updated: "آخر تحديث", auto: "تحديث تلقائي كل دقيقة", err: "تعذر جلب النتائج",
+      shared: "تم نسخ الرابط", share_title: "كورة ماتش | نتائج كرة القدم",
+      standings_title: "جداول الترتيب", standings_sub: "اختر الدوري لعرض جدول ترتيبه",
+      pos: "#", team: "الفريق", played: "لعب", won: "ف", draw: "ت", lost: "خ", gd: "فارق", pts: "نقاط",
+      features_title: "لماذا كورة ماتش؟", features_sub: "كل ما يحتاجه المتابع العادي في مكان واحد",
+      f1_title: "نتائج سريعة", f1_text: "تحديث تلقائي للنتائج المباشرة في كل دقيقة، مع تصميم خفيف يعمل على الهاتف.",
+      f2_title: "جداول الترتيب", f2_text: "ترتيب الدوريات الكبرى محدّث مع النقاط والفارق.",
+      f3_title: "فرقك المفضلة", f3_text: "أضف فريقك بنجمة واحصل على مبارياته في قسم خاص.",
+      f4_title: "تنقّل بين الأيام", f4_text: "شاهد نتائج الأمس ومباريات الغد بنقرة واحدة.",
+      f5_title: "تنبيهات بالبريد", f5_text: "اشترك بالبريد الإلكتروني واحصل على أهم النتائج والمواعيد.",
+      f6_title: "عربي وإنجليزي", f6_text: "واجهة بلغتين، ووضع ليلي ونهاري حسب ما تفضل.",
+      sub_title: "لا تفوّت أي مباراة",
+      sub_desc: "أدخل بريدك الإلكتروني للحصول على التنبيهات والنتائج المهمة. يمكنك إلغاء الاشتراك في أي وقت.",
+      sub_placeholder: "you@example.com", sub_button: "اشترك الآن", sub_privacy: "لن نشارك بريدك مع أي طرف ثالث.",
+      sub_sending: "جارٍ الإرسال...", sub_ok: "تم الاشتراك بنجاح! ستصلك التنبيهات على بريدك.", sub_fail: "فشل الاشتراك، حاول مرة أخرى",
+      footer_tag: "نتائج كرة القدم",
+      footer_legal: "لمشاهدة المباريات، تابع القنوات والمنصات الرسمية المرخّصة في بلدك.",
+      leagues: { PL: "الدوري الإنجليزي", PD: "الدوري الإسباني", SA: "الدوري الإيطالي", BL1: "الدوري الألماني", FL1: "الدوري الفرنسي", DED: "الدوري الهولندي", PPL: "الدوري البرتغالي", ELC: "دوري الدرجة الأولى الإنجليزي", BSA: "الدوري البرازيلي", CL: "دوري أبطال أوروبا" }
+    },
+    en: {
+      brand: "Kora Match",
+      nav_scores: "Scores", nav_standings: "Standings", nav_features: "Features", nav_subscribe: "Subscribe",
+      cta_top: "Subscribe free", lang_btn: "العربية",
+      eyebrow: "⚽ Live results from the top leagues",
+      hero_h1: "All football results <span>in one place</span>",
+      hero_lead: "Follow live scores and league tables, browse by day, save your favourite teams, and get email alerts.",
+      hero_cta1: "View scores", hero_cta2: "Get alerts",
+      stat_live: "Live now", stat_matches: "Matches today", stat3_num: "Free", stat3_label: "to use",
+      scores_title: "Scores & fixtures", scores_sub: "Browse by day, pick your league or team",
+      today: "Today", search_ph: "Search a team or league...", fav_only: "My favourite teams only", share: "Share",
+      all: "All", live: "Live", upcoming: "Upcoming", finished: "Finished", other: "Postponed/Cancelled",
+      empty: "No matches on this day", fav_empty: "No matches for your favourite teams on this day. Tap ☆ next to any team to add it.",
+      updated: "Last update", auto: "Auto-refresh every minute", err: "Could not load results",
+      shared: "Link copied", share_title: "Kora Match | Football results",
+      standings_title: "League tables", standings_sub: "Choose a league to see its table",
+      pos: "#", team: "Team", played: "P", won: "W", draw: "D", lost: "L", gd: "GD", pts: "Pts",
+      features_title: "Why Kora Match?", features_sub: "Everything a football fan needs, in one place",
+      f1_title: "Fast results", f1_text: "Live scores refresh every minute, in a light layout that works well on mobile.",
+      f2_title: "League tables", f2_text: "Up-to-date standings for the major leagues, with points and goal difference.",
+      f3_title: "Your favourite teams", f3_text: "Star a team to see its matches in one place.",
+      f4_title: "Browse by day", f4_text: "See yesterday's results and tomorrow's fixtures in one tap.",
+      f5_title: "Email alerts", f5_text: "Subscribe by email to get the key results and kick-off times.",
+      f6_title: "Arabic & English", f6_text: "A bilingual interface, with light and dark mode.",
+      sub_title: "Don't miss a match",
+      sub_desc: "Enter your email to receive alerts and important results. You can unsubscribe at any time.",
+      sub_placeholder: "you@example.com", sub_button: "Subscribe now", sub_privacy: "We will never share your email with third parties.",
+      sub_sending: "Sending...", sub_ok: "Subscribed successfully! Alerts will reach your inbox.", sub_fail: "Subscription failed, please try again",
+      footer_tag: "Football results",
+      footer_legal: "To watch matches, use the official broadcasters and platforms licensed in your country.",
+      leagues: { PL: "Premier League", PD: "La Liga", SA: "Serie A", BL1: "Bundesliga", FL1: "Ligue 1", DED: "Eredivisie", PPL: "Primeira Liga", ELC: "English Championship", BSA: "Brasileirão", CL: "Champions League" }
+    }
+  };
 
+  // الحالة
+  let lang = "ar";
+  let theme = "dark";
+  try {
+    lang = localStorage.getItem("lang") || "ar";
+    theme = localStorage.getItem("theme") || "dark";
+  } catch (e) {}
+
+  let selectedDate = todayStr();
+  let allMatches = [];
+  let apiError = "";
+  let currentLeague = "all";
+  let standingsCode = "PL";
+  let favorites = loadFavorites();
+  let favOnly = false;
+  let searchQuery = "";
+  let lastUpdated = null;
+  let refreshTimer = null;
+  let subMsg = null;
+
+  // أدوات التاريخ
+  function todayStr() {
+    return new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Algiers" });
+  }
+  function addDays(str, n) {
+    const d = new Date(str + "T12:00:00Z");
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+  function locale() { return lang === "ar" ? "ar-DZ" : "en-GB"; }
+  function t(key) { return (T[lang] && T[lang][key]) || T.ar[key] || key; }
+  function leagueName(code, fallback) { return (T[lang].leagues && T[lang].leagues[code]) || fallback; }
+
+  function loadFavorites() {
+    try { return JSON.parse(localStorage.getItem("favTeams") || "[]"); } catch (e) { return []; }
+  }
+  function saveFavorites() {
+    try { localStorage.setItem("favTeams", JSON.stringify(favorites)); } catch (e) {}
+  }
+
+  // تطبيق اللغة والوضع
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.documentElement.dataset.theme = theme;
+    document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+    document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+    document.getElementById("langBtn").textContent = t("lang_btn");
+    document.getElementById("themeBtn").textContent = theme === "dark" ? "☀️" : "🌙";
+    document.title = lang === "ar" ? "كورة ماتش | Kora Match" : "Kora Match | كورة ماتش";
+    document.getElementById("search").placeholder = t("search_ph");
+    if (subMsg) showSubMsg(subMsg.key, subMsg.type);
+    renderAll();
+  }
+
+  document.getElementById("langBtn").addEventListener("click", () => {
+    lang = lang === "ar" ? "en" : "ar";
+    try { localStorage.setItem("lang", lang); } catch (e) {}
+    applyStatic();
+  });
+
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    theme = theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("theme", theme); } catch (e) {}
+    applyStatic();
+  });
+
+  // التنقل بين الأيام
+  document.getElementById("prevDay").addEventListener("click", () => changeDate(addDays(selectedDate, -1)));
+  document.getElementById("nextDay").addEventListener("click", () => changeDate(addDays(selectedDate, 1)));
+  document.getElementById("todayBtn").addEventListener("click", () => changeDate(todayStr()));
+
+  function changeDate(date) {
+    selectedDate = date;
+    currentLeague = "all";
+    loadMatches();
+  }
+
+  document.getElementById("search").addEventListener("input", (e) => {
+    searchQuery = e.target.value.trim().toLowerCase();
+    renderMatches();
+  });
+
+  document.getElementById("favOnly").addEventListener("change", (e) => {
+    favOnly = e.target.checked;
+    renderMatches();
+  });
+
+  document.getElementById("shareBtn").addEventListener("click", async () => {
+    const url = location.href.split("#")[0];
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: t("share_title"), url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      alert(t("shared"));
+    } catch (e) {}
+  });
+
+  // تحميل المباريات
   async function loadMatches() {
     try {
-      const res = await fetch("/api/matches");
+      const res = await fetch("/api/matches?date=" + selectedDate);
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       allMatches = data.matches.map(m => ({
+        code: m.competition.code,
         league: m.competition.name,
         home: m.homeTeam.shortName || m.homeTeam.name,
         away: m.awayTeam.shortName || m.awayTeam.name,
@@ -259,70 +459,184 @@
         awayCrest: m.awayTeam.crest,
         homeScore: m.score.fullTime.home,
         awayScore: m.score.fullTime.away,
-        status: m.status === "IN_PLAY" ? "LIVE" : m.status === "FINISHED" ? "FINISHED" : "SCHEDULED",
-        date: new Date(m.utcDate).toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" })
+        status: mapStatus(m.status),
+        utcDate: m.utcDate
       }));
+      apiError = "";
+      lastUpdated = new Date();
     } catch (err) {
       console.error(err);
       apiError = err.message;
       allMatches = [];
     }
-    render();
+    scheduleRefresh();
+    renderAll();
+  }
+
+  function mapStatus(s) {
+    if (s === "IN_PLAY" || s === "PAUSED") return "LIVE";
+    if (s === "FINISHED") return "FINISHED";
+    if (["POSTPONED", "CANCELLED", "SUSPENDED"].includes(s)) return "OTHER";
+    return "SCHEDULED";
+  }
+
+  // تحديث تلقائي للنتائج عندما يكون اليوم هو اليوم الحالي
+  function scheduleRefresh() {
+    clearInterval(refreshTimer);
+    if (selectedDate === todayStr()) {
+      refreshTimer = setInterval(loadMatches, 60000);
+    }
+  }
+
+  // عرض الأيام والدوريات
+  function renderDay() {
+    const label = new Date(selectedDate + "T12:00:00Z").toLocaleDateString(locale(), {
+      weekday: "long", day: "numeric", month: "long", timeZone: "UTC"
+    });
+    document.getElementById("dayLabel").textContent = label;
+    document.getElementById("statMatches").textContent = allMatches.length;
+    document.getElementById("statLive").textContent = allMatches.filter(m => m.status === "LIVE").length;
   }
 
   function renderFilters() {
-    const leagues = ["الكل", ...new Set(allMatches.map(m => m.league))];
-    document.getElementById("filters").innerHTML = leagues
-      .map(l => `<button class="${l === currentLeague ? "active" : ""}" data-league="${l}">${l}</button>`)
+    const codes = [...new Map(allMatches.map(m => [m.code, m.league])).entries()];
+    const items = [{ value: "all", label: t("all") }, ...codes.map(([code, name]) => ({ value: code, label: leagueName(code, name) }))];
+    document.getElementById("filters").innerHTML = items
+      .map(i => `<button class="chip ${i.value === currentLeague ? "active" : ""}" data-league="${i.value}">${i.label}</button>`)
       .join("");
     document.querySelectorAll("#filters button").forEach(btn => {
       btn.addEventListener("click", () => {
         currentLeague = btn.dataset.league;
-        render();
+        renderFilters();
+        renderMatches();
       });
     });
   }
 
   function renderMatches() {
-    const list = currentLeague === "الكل"
-      ? allMatches
-      : allMatches.filter(m => m.league === currentLeague);
     const container = document.getElementById("matchList");
+    const meta = document.getElementById("metaLine");
+
+    let list = allMatches;
+    if (currentLeague !== "all") list = list.filter(m => m.code === currentLeague);
+    if (favOnly) list = list.filter(m => favorites.includes(m.home) || favorites.includes(m.away));
+    if (searchQuery) list = list.filter(m =>
+      [m.home, m.away, m.league].some(x => x.toLowerCase().includes(searchQuery)));
+
+    meta.textContent = lastUpdated
+      ? `${t("updated")}: ${lastUpdated.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Algiers" })} · ${t("auto")}`
+      : "";
 
     let html = "";
-    if (apiError) {
-      html += `<div class="notice">تعذر جلب النتائج: ${apiError}</div>`;
-    }
+    if (apiError) html += `<div class="notice">${t("err")}: ${apiError}</div>`;
+
     if (list.length === 0) {
-      html += `<div class="state">لا توجد مباريات حاليا</div>`;
+      html += `<div class="state">${favOnly ? t("fav_empty") : t("empty")}</div>`;
       container.innerHTML = html;
       return;
     }
 
-    const STATUS_LABELS = { LIVE: "مباشر", SCHEDULED: "قادمة", FINISHED: "انتهت" };
-    html += list.map(m => {
-      const scoreOrTime = m.status === "SCHEDULED"
-        ? `<div class="time">${m.date}</div>`
-        : `<div class="score">${m.homeScore ?? "-"} : ${m.awayScore ?? "-"}</div>`;
-      const liveTag = m.status === "LIVE"
-        ? `<span class="live-tag">● مباشر</span>`
-        : `<span>${STATUS_LABELS[m.status]}</span>`;
-      return `
-        <div class="match">
-          <div class="meta"><span>${m.league}</span>${liveTag}</div>
-          <div class="teams">
-            <div class="team">${m.homeCrest ? `<img class="crest" src="${m.homeCrest}" alt="">` : ""}${m.home}</div>
-            ${scoreOrTime}
-            <div class="team">${m.awayCrest ? `<img class="crest" src="${m.awayCrest}" alt="">` : ""}${m.away}</div>
-          </div>
-        </div>`;
-    }).join("");
+    // تجميع حسب الدوري
+    const groups = {};
+    list.forEach(m => { (groups[m.code] = groups[m.code] || []).push(m); });
+
+    for (const code of Object.keys(groups)) {
+      const first = groups[code][0];
+      html += `<div class="group-title">${first.homeCrest ? "" : ""}${leagueName(code, first.league)}</div>`;
+      html += `<div class="matches">` + groups[code].map(matchCard).join("") + `</div>`;
+    }
     container.innerHTML = html;
+    attachStarHandlers();
   }
 
-  function render() {
+  function matchCard(m) {
+    const statusLabel = { LIVE: t("live"), SCHEDULED: t("upcoming"), FINISHED: t("finished"), OTHER: t("other") }[m.status];
+    const statusHtml = m.status === "LIVE" ? `<span class="live-tag">● ${statusLabel}</span>` : `<span>${statusLabel}</span>`;
+    const time = new Date(m.utcDate).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Algiers" });
+    const center = m.status === "SCHEDULED" || m.status === "OTHER"
+      ? `<div class="time">${time}</div>`
+      : `<div class="score">${m.homeScore ?? "-"} : ${m.awayScore ?? "-"}</div>`;
+    return `
+      <div class="match">
+        <div class="match-head"><span>${time}</span>${statusHtml}</div>
+        <div class="teams">
+          ${teamHtml(m.home, m.homeCrest)}
+          ${center}
+          ${teamHtml(m.away, m.awayCrest)}
+        </div>
+      </div>`;
+  }
+
+  function teamHtml(name, crest) {
+    const on = favorites.includes(name);
+    return `
+      <div class="team">
+        ${crest ? `<img class="crest" src="${crest}" alt="">` : ""}
+        <span>${name}</span>
+        <button class="star ${on ? "on" : ""}" data-team="${encodeURIComponent(name)}" aria-label="favorite">${on ? "★" : "☆"}</button>
+      </div>`;
+  }
+
+  function attachStarHandlers() {
+    document.querySelectorAll(".star").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const name = decodeURIComponent(btn.dataset.team);
+        favorites = favorites.includes(name)
+          ? favorites.filter(f => f !== name)
+          : [...favorites, name];
+        saveFavorites();
+        renderMatches();
+      });
+    });
+  }
+
+  // جداول الترتيب
+  function renderLeagueTabs() {
+    const codes = ["PL", "PD", "SA", "BL1", "FL1", "DED", "PPL", "ELC", "BSA", "CL"];
+    document.getElementById("leagueTabs").innerHTML = codes
+      .map(c => `<button class="chip ${c === standingsCode ? "active" : ""}" data-code="${c}">${leagueName(c, c)}</button>`)
+      .join("");
+    document.querySelectorAll("#leagueTabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        standingsCode = btn.dataset.code;
+        loadStandings();
+      });
+    });
+  }
+
+  async function loadStandings() {
+    renderLeagueTabs();
+    const table = document.getElementById("standingsTable");
+    table.innerHTML = `<tr><td style="padding:2rem">…</td></tr>`;
+    try {
+      const res = await fetch("/api/matches?standings=" + standingsCode);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const total = data.standings.find(s => s.type === "TOTAL") || data.standings[0];
+      table.innerHTML = `
+        <thead><tr>
+          <th>${t("pos")}</th><th style="text-align:start">${t("team")}</th>
+          <th>${t("played")}</th><th>${t("won")}</th><th>${t("draw")}</th><th>${t("lost")}</th>
+          <th>${t("gd")}</th><th>${t("pts")}</th>
+        </tr></thead>
+        <tbody>${total.table.map(r => `
+          <tr>
+            <td>${r.position}</td>
+            <td class="team-cell">${r.team.crest ? `<img class="crest" src="${r.team.crest}" alt="">` : ""}${r.team.shortName || r.team.name}</td>
+            <td>${r.playedGames}</td><td>${r.won}</td><td>${r.draw}</td><td>${r.lost}</td>
+            <td>${r.goalDifference > 0 ? "+" : ""}${r.goalDifference}</td>
+            <td class="pts">${r.points}</td>
+          </tr>`).join("")}</tbody>`;
+    } catch (err) {
+      table.innerHTML = `<tr><td style="padding:2rem">${t("err")}: ${err.message}</td></tr>`;
+    }
+  }
+
+  function renderAll() {
+    renderDay();
     renderFilters();
     renderMatches();
+    renderLeagueTabs();
   }
 
   // نموذج الاشتراك
@@ -330,35 +644,43 @@
   const msg = document.getElementById("formMsg");
   const btn = document.getElementById("submitBtn");
 
+  function showSubMsg(key, type) {
+    subMsg = key ? { key, type } : null;
+    msg.className = "form-msg " + (type === "ok" ? "ok" : type === "err" ? "err" : "");
+    msg.textContent = key ? t(key) : "";
+  }
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const email = document.getElementById("email").value.trim();
-    msg.className = "form-msg";
-    msg.textContent = "";
     btn.disabled = true;
-    btn.textContent = "جارٍ الإرسال...";
-
+    btn.textContent = t("sub_sending");
+    showSubMsg(null, "");
     try {
       const res = await fetch("/api/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email })
       });
-      if (!res.ok) throw new Error("فشل الاشتراك، حاول مرة أخرى");
-      msg.className = "form-msg ok";
-      msg.textContent = "تم الاشتراك بنجاح! ستصلك التنبيهات على بريدك.";
+      if (!res.ok) throw new Error("fail");
+      showSubMsg("sub_ok", "ok");
       form.reset();
     } catch (err) {
-      msg.className = "form-msg err";
-      msg.textContent = err.message;
+      showSubMsg("sub_fail", "err");
     } finally {
       btn.disabled = false;
-      btn.textContent = "اشترك الآن";
+      btn.textContent = t("sub_button");
     }
   });
 
+  applyStatic();
   loadMatches();
+  loadStandings();
 </script>
 
 </body>
 </html>
+
+   
+
+  
