@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مركز المباريات</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --card: #1a2230;
+      --text: #e8edf3;
+      --muted: #8b98a8;
+      --accent: #22c55e;
+      --live: #ef4444;
+      --border: #2a3545;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      padding: 1.5rem 1rem;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    header h1 { font-size: 1.6rem; }
+    header p { color: var(--muted); margin-top: .4rem; font-size: .95rem; }
+    nav {
+      display: flex;
+      gap: .5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 1rem;
+    }
+    nav button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: .5rem 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: .9rem;
+    }
+    nav button.active { background: var(--accent); color: #000; border-color: var(--accent); }
+    main {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 0 1rem 3rem;
+      display: grid;
+      gap: .75rem;
+    }
+    .match {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: .8rem;
+      margin-bottom: .6rem;
+    }
+    .live-tag { color: var(--live); font-weight: bold; }
+    .teams {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: .5rem;
+      text-align: center;
+    }
+    .team { font-weight: 600; }
+    .score { font-size: 1.3rem; font-weight: bold; direction: ltr; }
+    .time { color: var(--muted); font-size: .9rem; }
+    .empty, .notice {
+      text-align: center;
+      color: var(--muted);
+      padding: 2rem 1rem;
+    }
+    .notice {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      font-size: .85rem;
+      line-height: 1.7;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: .8rem;
+      padding: 2rem 1rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>مركز المباريات</h1>
+  <p>نتائج مباشرة وجدول المباريات</p>
+</header>
+
+<nav id="filters"></nav>
+
+<main id="matches"></main>
+
+<footer>
+  لمشاهدة المباريات، تابع القنوات والمنصات الرسمية المرخّصة في بلدك.
+</footer>
+
+<script>
+  // الموقع يطلب البيانات من دالة Netlify، والمفتاح محفوظ على الخادم فقط
+
+  const SAMPLE_MATCHES = [
+    { league: "الدوري الإنجليزي", home: "مانشستر سيتي", away: "أرسنال", homeScore: 2, awayScore: 1, status: "LIVE", minute: "67'", date: "" },
+    { league: "الدوري الإسباني", home: "ريال مدريد", away: "برشلونة", homeScore: null, awayScore: null, status: "SCHEDULED", minute: "", date: "20:00" },
+    { league: "الدوري الإيطالي", home: "يوفنتوس", away: "إنتر ميلان", homeScore: 0, awayScore: 0, status: "FINISHED", minute: "", date: "" },
+    { league: "الدوري الفرنسي", home: "باريس سان جرمان", away: "مارسيليا", homeScore: null, awayScore: null, status: "SCHEDULED", minute: "", date: "21:45" }
+  ];
+
+  const STATUS_LABELS = { LIVE: "مباشر", SCHEDULED: "قادمة", FINISHED: "انتهت" };
+
+  let allMatches = [];
+  let currentLeague = "الكل";
+  let apiError = "";
+
+  async function loadMatches() {
+    try {
+      const res = await fetch("/.netlify/functions/matches");
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      allMatches = data.matches.map(m => ({
+        league: m.competition.name,
+        home: m.homeTeam.shortName || m.homeTeam.name,
+        away: m.awayTeam.shortName || m.awayTeam.name,
+        homeScore: m.score.fullTime.home,
+        awayScore: m.score.fullTime.away,
+        status: m.status === "IN_PLAY" ? "LIVE" : m.status === "FINISHED" ? "FINISHED" : "SCHEDULED",
+        minute: "",
+        date: new Date(m.utcDate).toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" })
+      }));
+    } catch (err) {
+      console.error(err);
+      apiError = err.message;
+      allMatches = [];
+    }
+    render();
+  }
+
+  function renderFilters() {
+    const leagues = ["الكل", ...new Set(allMatches.map(m => m.league))];
+    document.getElementById("filters").innerHTML = leagues
+      .map(l => `<button class="${l === currentLeague ? "active" : ""}" data-league="${l}">${l}</button>`)
+      .join("");
+    document.querySelectorAll("#filters button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentLeague = btn.dataset.league;
+        render();
+      });
+    });
+  }
+
+  function renderMatches() {
+    const list = currentLeague === "الكل"
+      ? allMatches
+      : allMatches.filter(m => m.league === currentLeague);
+
+    const container = document.getElementById("matches");
+    if (list.length === 0) {
+      container.innerHTML = `<div class="empty">لا توجد مباريات حاليا</div>`;
+      return;
+    }
+
+    container.innerHTML = list.map(m => {
+      const scoreOrTime = m.status === "SCHEDULED"
+        ? `<div class="time">${m.date}</div>`
+        : `<div class="score">${m.homeScore ?? "-"} : ${m.awayScore ?? "-"}</div>`;
+      const liveTag = m.status === "LIVE"
+        ? `<span class="live-tag">● ${m.minute || "مباشر"}</span>`
+        : `<span>${STATUS_LABELS[m.status]}</span>`;
+      return `
+        <div class="match">
+          <div class="meta">
+            <span>${m.league}</span>
+            ${liveTag}
+          </div>
+          <div class="teams">
+            <div class="team">${m.home}</div>
+            ${scoreOrTime}
+            <div class="team">${m.away}</div>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  function render() {
+    renderFilters();
+    renderMatches();
+    if (apiError) {
+      document.getElementById("matches").insertAdjacentHTML("afterbegin",
+        `<div class="notice">تعذر جلب النتائج: ${apiError}<br>تأكد من تفعيل المفتاح في بريدك الإلكتروني، ثم أعد تحميل الصفحة.</div>`);
+    }
+  }
+
+  loadMatches();
+</script>
+
+</body>
+</html>
