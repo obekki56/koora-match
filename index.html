@@ -175,6 +175,7 @@
       .date-nav .day { min-width: 150px; font-size: .9rem; }
     }
   </style>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4039921455752286" crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -194,21 +195,6 @@
     </div>
   </div>
 </header>
-
-<div class="hero">
-  <div class="eyebrow" data-i18n="eyebrow"></div>
-  <h1 data-i18n-html="hero_h1"></h1>
-  <p class="lead" data-i18n="hero_lead"></p>
-  <div class="cta-row">
-    <a class="btn" href="#scores" data-i18n="hero_cta1"></a>
-    <a class="btn-ghost" href="#subscribe" data-i18n="hero_cta2"></a>
-  </div>
-  <div class="stats">
-    <div><strong id="statLive">0</strong><span data-i18n="stat_live"></span></div>
-    <div><strong id="statMatches">0</strong><span data-i18n="stat_matches"></span></div>
-    <div><strong data-i18n="stat3_num"></strong><span data-i18n="stat3_label"></span></div>
-  </div>
-</div>
 
 <section class="block" id="scores">
   <div class="section-title">
@@ -232,6 +218,21 @@
   <div class="meta-line" id="metaLine"></div>
   <div id="matchList"></div>
 </section>
+
+<div class="hero">
+  <div class="eyebrow" data-i18n="eyebrow"></div>
+  <h1 data-i18n-html="hero_h1"></h1>
+  <p class="lead" data-i18n="hero_lead"></p>
+  <div class="cta-row">
+    <a class="btn" href="#scores" data-i18n="hero_cta1"></a>
+    <a class="btn-ghost" href="#subscribe" data-i18n="hero_cta2"></a>
+  </div>
+  <div class="stats">
+    <div><strong id="statLive">0</strong><span data-i18n="stat_live"></span></div>
+    <div><strong id="statMatches">0</strong><span data-i18n="stat_matches"></span></div>
+    <div><strong data-i18n="stat3_num"></strong><span data-i18n="stat3_label"></span></div>
+  </div>
+</div>
 
 <section class="block" id="standings">
   <div class="section-title">
@@ -307,7 +308,7 @@
       sub_sending: "جارٍ الإرسال...", sub_ok: "تم الاشتراك بنجاح! ستصلك التنبيهات على بريدك.", sub_fail: "فشل الاشتراك، حاول مرة أخرى",
       footer_tag: "نتائج كرة القدم",
       footer_legal: "لمشاهدة المباريات، تابع القنوات والمنصات الرسمية المرخّصة في بلدك.",
-      leagues: { PL: "الدوري الإنجليزي", PD: "الدوري الإسباني", SA: "الدوري الإيطالي", BL1: "الدوري الألماني", FL1: "الدوري الفرنسي", DED: "الدوري الهولندي", PPL: "الدوري البرتغالي", ELC: "دوري الدرجة الأولى الإنجليزي", BSA: "الدوري البرازيلي", CL: "دوري أبطال أوروبا" }
+      leagues: { PL: "الدوري الإنجليزي", PD: "الدوري الإسباني", SA: "الدوري الإيطالي", BL1: "الدوري الألماني", FL1: "الدوري الفرنسي", DED: "الدوري الهولندي", PPL: "الدوري البرتغالي", ELC: "دوري الدرجة الأولى الإنجليزي", BSA: "الدوري البرازيلي", CL: "دوري أبطال أوروبا", EL: "الدوري الأوروبي", CLI: "كأس ليبرتادوريس" }
     },
     en: {
       brand: "Kora Match",
@@ -339,7 +340,7 @@
       sub_sending: "Sending...", sub_ok: "Subscribed successfully! Alerts will reach your inbox.", sub_fail: "Subscription failed, please try again",
       footer_tag: "Football results",
       footer_legal: "To watch matches, use the official broadcasters and platforms licensed in your country.",
-      leagues: { PL: "Premier League", PD: "La Liga", SA: "Serie A", BL1: "Bundesliga", FL1: "Ligue 1", DED: "Eredivisie", PPL: "Primeira Liga", ELC: "English Championship", BSA: "Brasileirão", CL: "Champions League" }
+      leagues: { PL: "Premier League", PD: "La Liga", SA: "Serie A", BL1: "Bundesliga", FL1: "Ligue 1", DED: "Eredivisie", PPL: "Primeira Liga", ELC: "English Championship", BSA: "Brasileirão", CL: "Champions League", EL: "Europa League", CLI: "Copa Libertadores" }
     }
   };
 
@@ -592,7 +593,7 @@
 
   // جداول الترتيب
   function renderLeagueTabs() {
-    const codes = ["PL", "PD", "SA", "BL1", "FL1", "DED", "PPL", "ELC", "BSA", "CL"];
+    const codes = ["PL", "PD", "SA", "BL1", "FL1", "DED", "PPL", "ELC", "BSA", "CL", "EL", "CLI"];
     document.getElementById("leagueTabs").innerHTML = codes
       .map(c => `<button class="chip ${c === standingsCode ? "active" : ""}" data-code="${c}">${leagueName(c, c)}</button>`)
       .join("");
@@ -680,7 +681,3 @@
 
 </body>
 </html>
-
-   
-
-  
