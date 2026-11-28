@@ -3,127 +3,245 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>مركز المباريات</title>
+  <title>كورة ماتش | نتائج المباريات مباشرة</title>
+  <meta name="description" content="نتائج مباشرة وجدول المباريات للدوريات الكبرى، مع تنبيهات بريدية لأهم المباريات.">
   <style>
     :root {
-      --bg: #0f1419;
-      --card: #1a2230;
-      --text: #e8edf3;
-      --muted: #8b98a8;
+      --bg: #0b1016;
+      --surface: #131b25;
+      --card: #18222f;
+      --text: #eef2f7;
+      --muted: #8d9bb0;
       --accent: #22c55e;
+      --accent-2: #16a34a;
       --live: #ef4444;
-      --border: #2a3545;
+      --border: #243041;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
-      font-family: "Segoe UI", Tahoma, sans-serif;
+      font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
       background: var(--bg);
       color: var(--text);
+      line-height: 1.6;
       min-height: 100vh;
     }
-    header {
-      padding: 1.5rem 1rem;
+    a { color: inherit; text-decoration: none; }
+
+    /* الشريط العلوي */
+    .topbar {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(11, 16, 22, .85);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      text-align: center;
     }
-    header h1 { font-size: 1.6rem; }
-    header p { color: var(--muted); margin-top: .4rem; font-size: .95rem; }
-    nav {
-      display: flex;
-      gap: .5rem;
-      justify-content: center;
-      flex-wrap: wrap;
-      padding: 1rem;
+    .topbar-inner {
+      max-width: 1100px; margin: 0 auto; padding: .9rem 1.25rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
     }
-    nav button {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: .5rem 1rem;
-      border-radius: 999px;
-      cursor: pointer;
-      font-size: .9rem;
+    .brand { font-weight: 800; font-size: 1.25rem; }
+    .brand span { color: var(--accent); }
+    .topbar nav { display: flex; gap: 1.25rem; font-size: .92rem; color: var(--muted); }
+    .topbar nav a:hover { color: var(--text); }
+    .btn {
+      display: inline-block; border: 0; cursor: pointer;
+      background: var(--accent); color: #04130a; font-weight: 700;
+      padding: .7rem 1.35rem; border-radius: 10px; font-size: .95rem;
+      transition: background .2s, transform .1s;
     }
-    nav button.active { background: var(--accent); color: #000; border-color: var(--accent); }
-    main {
-      max-width: 800px;
-      margin: 0 auto;
-      padding: 0 1rem 3rem;
-      display: grid;
-      gap: .75rem;
+    .btn:hover { background: var(--accent-2); }
+    .btn:active { transform: scale(.98); }
+
+    /* الواجهة الرئيسية */
+    .hero {
+      position: relative; overflow: hidden;
+      padding: 5rem 1.25rem 4rem; text-align: center;
+      background:
+        radial-gradient(900px 400px at 50% -10%, rgba(34,197,94,.22), transparent 60%),
+        linear-gradient(180deg, var(--surface), var(--bg));
+      border-bottom: 1px solid var(--border);
     }
+    .eyebrow {
+      display: inline-block; font-size: .85rem; color: var(--accent);
+      background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.3);
+      padding: .3rem .9rem; border-radius: 999px; margin-bottom: 1.25rem;
+    }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.25; font-weight: 800; }
+    .hero h1 span { color: var(--accent); }
+    .hero p.lead { color: var(--muted); font-size: 1.1rem; max-width: 620px; margin: 1.2rem auto 2rem; }
+    .hero .cta-row { display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; }
+    .btn-ghost {
+      background: transparent; color: var(--text); border: 1px solid var(--border);
+      padding: .7rem 1.35rem; border-radius: 10px; font-weight: 600;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+    .stats {
+      display: flex; justify-content: center; gap: 2.5rem; flex-wrap: wrap;
+      margin-top: 3rem; color: var(--muted); font-size: .9rem;
+    }
+    .stats strong { display: block; color: var(--text); font-size: 1.5rem; }
+
+    section { max-width: 1100px; margin: 0 auto; padding: 4rem 1.25rem; }
+    .section-title { text-align: center; margin-bottom: 2.25rem; }
+    .section-title h2 { font-size: 1.9rem; font-weight: 800; }
+    .section-title p { color: var(--muted); margin-top: .5rem; }
+
+    /* المميزات */
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.25rem; }
+    .feature {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.5rem;
+    }
+    .feature .icon {
+      width: 46px; height: 46px; border-radius: 12px;
+      display: grid; place-items: center; font-size: 1.35rem;
+      background: rgba(34,197,94,.12); margin-bottom: 1rem;
+    }
+    .feature h3 { font-size: 1.05rem; margin-bottom: .4rem; }
+    .feature p { color: var(--muted); font-size: .92rem; }
+
+    /* فلترة المباريات */
+    .filters { display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .filters button {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: .45rem 1rem; border-radius: 999px; cursor: pointer; font-size: .88rem;
+    }
+    .filters button.active { background: var(--accent); color: #04130a; border-color: var(--accent); font-weight: 700; }
+
+    .matches { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
     .match {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1rem;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.1rem;
     }
-    .meta {
-      display: flex;
-      justify-content: space-between;
-      color: var(--muted);
-      font-size: .8rem;
-      margin-bottom: .6rem;
-    }
-    .live-tag { color: var(--live); font-weight: bold; }
-    .teams {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: .5rem;
-      text-align: center;
-    }
-    .team { font-weight: 600; }
-    .score { font-size: 1.3rem; font-weight: bold; direction: ltr; }
+    .meta { display: flex; justify-content: space-between; color: var(--muted); font-size: .8rem; margin-bottom: .75rem; }
+    .live-tag { color: var(--live); font-weight: 700; }
+    .teams { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .5rem; text-align: center; }
+    .team { font-weight: 600; font-size: .95rem; }
+    .crest { display: block; width: 36px; height: 36px; object-fit: contain; margin: 0 auto .35rem; }
+    .score { font-size: 1.35rem; font-weight: 800; direction: ltr; }
     .time { color: var(--muted); font-size: .9rem; }
-    .empty, .notice {
-      text-align: center;
-      color: var(--muted);
-      padding: 2rem 1rem;
-    }
+    .state { text-align: center; color: var(--muted); padding: 2.5rem 1rem; grid-column: 1 / -1; }
     .notice {
-      background: var(--card);
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-      font-size: .85rem;
-      line-height: 1.7;
+      grid-column: 1 / -1; text-align: center; color: var(--muted);
+      background: var(--card); border: 1px dashed var(--border);
+      border-radius: 12px; padding: 1rem; font-size: .9rem;
     }
+
+    /* الاشتراك */
+    .subscribe {
+      background: linear-gradient(135deg, #14532d, #0f1f16);
+      border: 1px solid rgba(34,197,94,.35);
+      border-radius: 20px; padding: 3rem 1.5rem; text-align: center;
+    }
+    .subscribe h2 { font-size: 1.8rem; font-weight: 800; }
+    .subscribe p { color: #bbf7d0; margin: .6rem auto 1.75rem; max-width: 520px; }
+    .form { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; max-width: 520px; margin: 0 auto; }
+    .form input {
+      flex: 1 1 280px; padding: .8rem 1rem; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,.15); background: rgba(0,0,0,.25);
+      color: #fff; font-size: .95rem; outline: none; direction: ltr; text-align: left;
+    }
+    .form input:focus { border-color: var(--accent); }
+    .form .btn { flex: 0 0 auto; }
+    .form-msg { margin-top: 1rem; font-size: .92rem; min-height: 1.4em; }
+    .form-msg.ok { color: #86efac; }
+    .form-msg.err { color: #fca5a5; }
+    .privacy { font-size: .8rem; color: #86efac; opacity: .8; margin-top: .9rem; }
+
     footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: .8rem;
-      padding: 2rem 1rem;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--border); color: var(--muted);
+      text-align: center; font-size: .85rem; padding: 2rem 1.25rem;
+    }
+    footer strong { color: var(--text); }
+
+    @media (max-width: 640px) {
+      .topbar nav { display: none; }
+      .hero { padding: 3.5rem 1rem 3rem; }
+      .stats { gap: 1.5rem; }
     }
   </style>
 </head>
 <body>
 
-<header>
-  <h1>مركز المباريات</h1>
-  <p>نتائج مباشرة وجدول المباريات</p>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">كورة<span> ماتش</span></div>
+    <nav>
+      <a href="#matches">المباريات</a>
+      <a href="#features">المميزات</a>
+      <a href="#subscribe">الاشتراك</a>
+    </nav>
+    <a class="btn" href="#subscribe">اشترك مجانا</a>
+  </div>
 </header>
 
-<nav id="filters"></nav>
+<div class="hero">
+  <div class="eyebrow">⚽ نتائج مباشرة من أكبر الدوريات</div>
+  <h1>كل نتائج كرة القدم <span>في مكان واحد</span></h1>
+  <p class="lead">تابع النتائج المباشرة وجداول المباريات وترتيب الدوريات، واحصل على تنبيه على بريدك الإلكتروني قبل كل مباراة مهمة.</p>
+  <div class="cta-row">
+    <a class="btn" href="#subscribe">احصل على التنبيهات</a>
+    <a class="btn-ghost" href="#matches">عرض المباريات</a>
+  </div>
+  <div class="stats">
+    <div><strong>+10</strong>دوريات</div>
+    <div><strong>مباشر</strong>نتائج لحظية</div>
+    <div><strong>مجاني</strong>بالكامل</div>
+  </div>
+</div>
 
-<main id="matches"></main>
+<section id="features">
+  <div class="section-title">
+    <h2>لماذا كورة ماتش؟</h2>
+    <p>كل ما تحتاجه لمتابعة كرة القدم بوضوح وسرعة</p>
+  </div>
+  <div class="features">
+    <div class="feature">
+      <div class="icon">⚡</div>
+      <h3>نتائج سريعة</h3>
+      <p>تحديث مستمر للنتائج والأهداف، مع عرض خفيف يعمل بسلاسة على الهاتف.</p>
+    </div>
+    <div class="feature">
+      <div class="icon">🏆</div>
+      <h3>جميع الدوريات</h3>
+      <p>الدوريات الكبرى في أوروبا وأمريكا الجنوبية، مع إمكانية التصفية حسب الدوري.</p>
+    </div>
+    <div class="feature">
+      <div class="icon">🔔</div>
+      <h3>تنبيهات بريدية</h3>
+      <p>اشترك بالبريد الإلكتروني واحصل على أهم المباريات والنتائج مباشرة.</p>
+    </div>
+  </div>
+</section>
+
+<section id="matches">
+  <div class="section-title">
+    <h2>مباريات اليوم</h2>
+    <p>النتائج والمواعيد محدّثة</p>
+  </div>
+  <div class="filters" id="filters"></div>
+  <div class="matches" id="matchList"></div>
+</section>
+
+<section id="subscribe">
+  <div class="subscribe">
+    <h2>لا تفوّت أي مباراة</h2>
+    <p>أدخل بريدك الإلكتروني للحصول على التنبيهات والنتائج المهمة. يمكنك إلغاء الاشتراك في أي وقت.</p>
+    <form class="form" id="subscribeForm">
+      <input type="email" id="email" placeholder="you@example.com" required>
+      <button class="btn" type="submit" id="submitBtn">اشترك الآن</button>
+    </form>
+    <div class="form-msg" id="formMsg"></div>
+    <div class="privacy">لن نشارك بريدك مع أي طرف ثالث.</div>
+  </div>
+</section>
 
 <footer>
-  لمشاهدة المباريات، تابع القنوات والمنصات الرسمية المرخّصة في بلدك.
+  <p><strong>كورة ماتش</strong> · نتائج كرة القدم</p>
+  <p style="margin-top:.5rem">لمشاهدة المباريات، تابع القنوات والمنصات الرسمية المرخّصة في بلدك.</p>
 </footer>
 
 <script>
-  // الموقع يطلب البيانات من دالة Vercel، والمفتاح محفوظ على الخادم فقط
-
-  const SAMPLE_MATCHES = [
-    { league: "الدوري الإنجليزي", home: "مانشستر سيتي", away: "أرسنال", homeScore: 2, awayScore: 1, status: "LIVE", minute: "67'", date: "" },
-    { league: "الدوري الإسباني", home: "ريال مدريد", away: "برشلونة", homeScore: null, awayScore: null, status: "SCHEDULED", minute: "", date: "20:00" },
-    { league: "الدوري الإيطالي", home: "يوفنتوس", away: "إنتر ميلان", homeScore: 0, awayScore: 0, status: "FINISHED", minute: "", date: "" },
-    { league: "الدوري الفرنسي", home: "باريس سان جرمان", away: "مارسيليا", homeScore: null, awayScore: null, status: "SCHEDULED", minute: "", date: "21:45" }
-  ];
-
-  const STATUS_LABELS = { LIVE: "مباشر", SCHEDULED: "قادمة", FINISHED: "انتهت" };
-
   let allMatches = [];
   let currentLeague = "الكل";
   let apiError = "";
@@ -137,10 +255,11 @@
         league: m.competition.name,
         home: m.homeTeam.shortName || m.homeTeam.name,
         away: m.awayTeam.shortName || m.awayTeam.name,
+        homeCrest: m.homeTeam.crest,
+        awayCrest: m.awayTeam.crest,
         homeScore: m.score.fullTime.home,
         awayScore: m.score.fullTime.away,
         status: m.status === "IN_PLAY" ? "LIVE" : m.status === "FINISHED" ? "FINISHED" : "SCHEDULED",
-        minute: "",
         date: new Date(m.utcDate).toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" })
       }));
     } catch (err) {
@@ -168,47 +287,78 @@
     const list = currentLeague === "الكل"
       ? allMatches
       : allMatches.filter(m => m.league === currentLeague);
+    const container = document.getElementById("matchList");
 
-    const container = document.getElementById("matches");
+    let html = "";
+    if (apiError) {
+      html += `<div class="notice">تعذر جلب النتائج: ${apiError}</div>`;
+    }
     if (list.length === 0) {
-      container.innerHTML = `<div class="empty">لا توجد مباريات حاليا</div>`;
+      html += `<div class="state">لا توجد مباريات حاليا</div>`;
+      container.innerHTML = html;
       return;
     }
 
-    container.innerHTML = list.map(m => {
+    const STATUS_LABELS = { LIVE: "مباشر", SCHEDULED: "قادمة", FINISHED: "انتهت" };
+    html += list.map(m => {
       const scoreOrTime = m.status === "SCHEDULED"
         ? `<div class="time">${m.date}</div>`
         : `<div class="score">${m.homeScore ?? "-"} : ${m.awayScore ?? "-"}</div>`;
       const liveTag = m.status === "LIVE"
-        ? `<span class="live-tag">● ${m.minute || "مباشر"}</span>`
+        ? `<span class="live-tag">● مباشر</span>`
         : `<span>${STATUS_LABELS[m.status]}</span>`;
       return `
         <div class="match">
-          <div class="meta">
-            <span>${m.league}</span>
-            ${liveTag}
-          </div>
+          <div class="meta"><span>${m.league}</span>${liveTag}</div>
           <div class="teams">
-            <div class="team">${m.home}</div>
+            <div class="team">${m.homeCrest ? `<img class="crest" src="${m.homeCrest}" alt="">` : ""}${m.home}</div>
             ${scoreOrTime}
-            <div class="team">${m.away}</div>
+            <div class="team">${m.awayCrest ? `<img class="crest" src="${m.awayCrest}" alt="">` : ""}${m.away}</div>
           </div>
         </div>`;
     }).join("");
+    container.innerHTML = html;
   }
 
   function render() {
     renderFilters();
     renderMatches();
-    if (apiError) {
-      document.getElementById("matches").insertAdjacentHTML("afterbegin",
-        `<div class="notice">تعذر جلب النتائج: ${apiError}<br>تأكد من تفعيل المفتاح في بريدك الإلكتروني، ثم أعد تحميل الصفحة.</div>`);
-    }
   }
+
+  // نموذج الاشتراك
+  const form = document.getElementById("subscribeForm");
+  const msg = document.getElementById("formMsg");
+  const btn = document.getElementById("submitBtn");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("email").value.trim();
+    msg.className = "form-msg";
+    msg.textContent = "";
+    btn.disabled = true;
+    btn.textContent = "جارٍ الإرسال...";
+
+    try {
+      const res = await fetch("/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
+      if (!res.ok) throw new Error("فشل الاشتراك، حاول مرة أخرى");
+      msg.className = "form-msg ok";
+      msg.textContent = "تم الاشتراك بنجاح! ستصلك التنبيهات على بريدك.";
+      form.reset();
+    } catch (err) {
+      msg.className = "form-msg err";
+      msg.textContent = err.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "اشترك الآن";
+    }
+  });
 
   loadMatches();
 </script>
 
 </body>
 </html>
-
